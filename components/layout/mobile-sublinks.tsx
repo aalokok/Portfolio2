@@ -3,19 +3,13 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import {
-  DEFAULT_CATEGORY,
-  PROJECT_CATEGORIES,
-  categoryHref,
-  isProjectCategory,
-  type ProjectCategory,
-} from "@/lib/projects";
+import { projectHref } from "@/lib/projects";
 import { scrollToHomeSection, useHomeScrollSpy } from "./home-scroll";
 import { projectNavDisplayTitle, subLinkBarClass, type ProjectNavItem } from "./nav";
 
 /**
- * Phone version of the green section bar under the desktop nav: the same links, always in view
- * at the top of the page. Projects aren't listed here; the page itself lists them.
+ * Phone version of the green section bar under the desktop nav, always in view at the top of the
+ * page: the home sections on the home page, and every project, in the hand-set order, on works.
  */
 type BackLink = { href: string; label: string; title?: string };
 
@@ -78,7 +72,7 @@ function TuckedTitle({ title, shown }: { title: string; shown: boolean }) {
   );
 }
 
-function MobileSublinksInner({ activeCategory, backLink }: { activeCategory?: ProjectCategory; backLink?: BackLink }) {
+function MobileSublinksInner({ projects, backLink }: { projects: ProjectNavItem[]; backLink?: BackLink }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const barRef = useRef<HTMLDivElement>(null);
@@ -102,17 +96,12 @@ function MobileSublinksInner({ activeCategory, backLink }: { activeCategory?: Pr
       { section: "experience", href: "/?section=experience", label: "Experience" },
     ].map((item) => ({ ...item, active: item.section === inView }));
   } else if (isWorks) {
-    // A project page passes its own category; otherwise the URL decides.
-    const categoryParam = searchParams.get("category");
-    const currentCategory: ProjectCategory =
-      activeCategory ?? (isProjectCategory(categoryParam) ? categoryParam : DEFAULT_CATEGORY);
-    items = [
-      ...PROJECT_CATEGORIES.map(({ value, label }) => ({
-        href: categoryHref(value),
-        label,
-        active: value === currentCategory,
-      })),
-    ];
+    const current = Number(searchParams.get("project"));
+    items = projects.map(({ order, title }) => ({
+      href: projectHref(order),
+      label: projectNavDisplayTitle(title),
+      active: order === current,
+    }));
   }
 
   // On narrow phones the bar can scroll sideways: keep the current link in view.
@@ -164,17 +153,16 @@ function MobileSublinksInner({ activeCategory, backLink }: { activeCategory?: Pr
 }
 
 export function MobileSublinks({
-  activeCategory,
+  projectNavItems = [],
   backLink,
 }: {
-  /** Kept for the shell's call site; projects are no longer listed in this bar. */
+  /** The projects, in order: the bar's links on the works pages. */
   projectNavItems?: ProjectNavItem[];
-  activeCategory?: ProjectCategory;
   backLink?: BackLink;
 }) {
   return (
     <Suspense fallback={null}>
-      <MobileSublinksInner activeCategory={activeCategory} backLink={backLink} />
+      <MobileSublinksInner projects={projectNavItems} backLink={backLink} />
     </Suspense>
   );
 }

@@ -14,6 +14,8 @@ export type ProjectIndexItem = {
   year?: number | null;
   oneLiner: string | null;
   tags: string[];
+  /** What kind of project it is, lowercased (null until set in the Studio). Shown before the tags. */
+  type: string | null;
   /** What the top-right pane shows while this project is hovered. */
   previewImages: ProjectMedia[];
 };
@@ -137,7 +139,7 @@ export function ProjectList({ items }: { items: ProjectIndexItem[] }) {
                     text={projectNavDisplayTitle(item.title)}
                   />
                 </span>
-                <span className="truncate lowercase text-foreground/70">{item.tags.slice(0, 2).join(", ")}</span>
+                <span className="truncate lowercase text-foreground/70">{[item.type, ...item.tags.slice(0, 2)].filter(Boolean).join(", ")}</span>
                 <span className="text-right tabular-nums text-foreground/70">{item.year ?? ""}</span>
                 {/* Phones have no preview pane: the tagline, then a glimpse of the work, sit in the row,
                     under the project name, keeping to the table's columns. */}
@@ -240,7 +242,7 @@ export function ProjectSummary({
       {/* A project page shows tags and year in its details table instead (see project-specs.tsx). */}
       {!hideTags && !backLink && (
         <div className="flex items-start justify-between gap-[16px]">
-          <p className="text-[13px] lowercase leading-[20px] text-foreground/60">{item.tags.join(", ")}</p>
+          <p className="text-[13px] lowercase leading-[20px] text-foreground/60">{[item.type, ...item.tags].filter(Boolean).join(", ")}</p>
           {item.year && <span className="text-[13px] text-foreground/60">{item.year}</span>}
         </div>
       )}

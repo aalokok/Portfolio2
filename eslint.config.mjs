@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static files served as-is, including vendored minified code (the RNBO engine).
+    "public/**",
   ]),
 ]);
 

@@ -3,14 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import {
-  DEFAULT_CATEGORY,
-  INSPIRATION_HREF,
-  PROJECT_CATEGORIES,
-  categoryHref,
-  isProjectCategory,
-  type ProjectCategory,
-} from "@/lib/projects";
+import { INSPIRATION_HREF } from "@/lib/projects";
 
 const links = [
   { href: "/", label: "Aalok Sud" },
@@ -45,16 +38,11 @@ export function subLinkItemClass(subActive: boolean) {
   ].join(" ");
 }
 
-function NavInner({ activeCategory }: { activeCategory?: ProjectCategory }) {
+function NavInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeSection = searchParams.get("section") ?? "";
-  const isHome      = pathname === "/";
-  const isWorks   = pathname.startsWith("/works");
-  // A project page passes its own category; otherwise the URL decides.
-  const categoryParam = searchParams.get("category");
-  const currentCategory: ProjectCategory =
-    activeCategory ?? (isProjectCategory(categoryParam) ? categoryParam : DEFAULT_CATEGORY);
+  const isHome = pathname === "/";
 
   return (
     <div className="flex w-full flex-col items-stretch">
@@ -99,35 +87,15 @@ function NavInner({ activeCategory }: { activeCategory?: ProjectCategory }) {
         </div>
       )}
 
-      {isWorks && (
-        <div className="animate-fade-in pt-[clamp(0.875rem,0.65rem+0.65vw,1.5rem)]">
-          <div className={subLinkBarClass}>
-            {PROJECT_CATEGORIES.map(({ value, label }) => {
-              const subActive = value === currentCategory;
-              return (
-                <Link
-                  key={value}
-                  href={categoryHref(value)}
-                  aria-current={subActive ? "page" : undefined}
-                  className={subLinkItemClass(subActive)}
-                >
-                  {label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }
 
-export function Nav({ activeCategory }: { activeCategory?: ProjectCategory } = {}) {
+export function Nav() {
   return (
     <div className="hidden h-full w-full flex-col items-start justify-between md:flex">
       <Suspense fallback={<nav className="flex flex-col gap-[24px] text-[20px] leading-[24px]" />}>
-        <NavInner activeCategory={activeCategory} />
+        <NavInner />
       </Suspense>
     </div>
   );

@@ -108,7 +108,7 @@ export default async function ArkivDesignSystemPage() {
               <dt className="text-foreground/45">source</dt>
               <dd>
                 <a href={SOURCE} target="_blank" rel="noopener noreferrer" className="text-foreground/80 underline-offset-2 hover:underline">
-                  github ↗
+                  github
                 </a>
               </dd>
             </div>

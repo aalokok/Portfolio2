@@ -10,6 +10,26 @@ export default defineConfig({
   basePath: "/studio",
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
-  plugins: [structureTool(), visionTool(), muxInput()],
+  plugins: [
+    structureTool({
+      // Projects list in their hand-set order by default; everything else as usual.
+      structure: (S) =>
+        S.list()
+          .title("Content")
+          .items([
+            S.documentTypeListItem("project").child(
+              S.documentTypeList("project")
+                .title("Projects")
+                .defaultOrdering([
+                  { field: "order", direction: "asc" },
+                  { field: "year", direction: "desc" },
+                ]),
+            ),
+            ...S.documentTypeListItems().filter((item) => item.getId() !== "project"),
+          ]),
+    }),
+    visionTool(),
+    muxInput(),
+  ],
   schema: { types: schemaTypes },
 });

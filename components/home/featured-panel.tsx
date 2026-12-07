@@ -6,7 +6,8 @@ import { Blobs } from "@/components/blobs";
 import { isVideo, LazyVideo } from "@/components/works/project-images";
 import { PRIMARY_RGB } from "@/lib/blobs-shader";
 import { useHomeView } from "@/lib/home-view";
-import type { ProjectCategory, ProjectMedia } from "@/lib/projects";
+import type { HomeSide } from "@/lib/home-sides";
+import type { ProjectMedia } from "@/lib/projects";
 import { isSanityImage, sanityImageUrl } from "@/lib/sanity-image";
 
 export type FeaturedItem = {
@@ -56,8 +57,8 @@ export function FeaturedPanel({
   initialView,
   featured,
 }: {
-  initialView: ProjectCategory;
-  featured: Record<ProjectCategory, FeaturedItem[]>;
+  initialView: HomeSide;
+  featured: Record<HomeSide, FeaturedItem[]>;
 }) {
   const view = useHomeView(initialView);
   const [mode, setMode] = useState<Mode>("orbs");
@@ -391,8 +392,8 @@ export function FeaturedGallery({
   rowHeight = 64,
   limit = 12,
 }: {
-  initialView: ProjectCategory;
-  featured: Record<ProjectCategory, FeaturedItem[]>;
+  initialView: HomeSide;
+  featured: Record<HomeSide, FeaturedItem[]>;
   rowHeight?: number;
   limit?: number;
 }) {

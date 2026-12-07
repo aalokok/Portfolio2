@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { PROJECT_TYPES } from "../../lib/project-types";
 import {
   audioType,
   buttonsType,
@@ -51,23 +52,21 @@ export const projectType = defineType({
       title: "Order",
       type: "number",
       group: "basics",
-      description: "Position in the project list. 1 is first.",
+      description: "Position in the works list: lower numbers show first. It is also the project's page address (/works?project=1), so changing it changes the link.",
       validation: (r) => r.required().integer().min(1).max(99),
     }),
     defineField({
-      name: "category",
-      title: "Category",
+      name: "type",
+      title: "Type",
       type: "string",
       group: "basics",
-      description: "Which tab the project appears under on the works page.",
-      initialValue: "creative-technology",
+      description:
+        "What kind of project it is, shown first in its meta line. To add a choice, edit PROJECT_TYPES in lib/project-types.ts.",
       options: {
-        list: [
-          { title: "Design (UI/UX, branding, case studies)", value: "design" },
-          { title: "Creative Technology (installations, visuals, sound, games)", value: "creative-technology" },
-        ],
-        layout: "radio",
+        list: PROJECT_TYPES.map((t) => ({ title: t, value: t })),
+        layout: "dropdown",
       },
+      validation: (r) => r.required(),
     }),
     defineField({
       name: "featured",
@@ -75,7 +74,7 @@ export const projectType = defineType({
       type: "boolean",
       group: "basics",
       description:
-        "Puts the project first in the home page's featured work grid, for its category.",
+        "Puts the project first in the home page's featured work grid.",
       initialValue: false,
     }),
     defineField({
@@ -283,17 +282,21 @@ export const projectType = defineType({
     }),
   ],
   orderings: [
+    // The project list's default (see the structure in sanity.config.ts).
     {
-      title: "Display Order",
+      title: "Manual order",
       name: "orderAsc",
-      by: [{ field: "order", direction: "asc" }],
+      by: [
+        { field: "order", direction: "asc" },
+        { field: "year", direction: "desc" },
+      ],
     },
   ],
   preview: {
-    select: { title: "title", order: "order", media: "images.0", hidden: "hidden", category: "category" },
-    prepare({ title, order, media, hidden, category }) {
-      const tab = category === "design" ? "Design" : "Creative Technology";
-      return { title: `${order}. ${title}`, subtitle: hidden ? `${tab} · Hidden from site` : tab, media };
+    select: { title: "title", order: "order", media: "images.0", hidden: "hidden", type: "type" },
+    prepare({ title, order, media, hidden, type }) {
+      const kind = type ? String(type).toLowerCase() : "no type yet";
+      return { title: `${order ?? "–"}. ${title}`, subtitle: hidden ? `${kind} · hidden from site` : kind, media };
     },
   },
 });

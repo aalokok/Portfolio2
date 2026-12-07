@@ -4,6 +4,8 @@ type Spec = { label: string; value: string };
 type Collaborator = { name?: string | null; role?: string | null; link?: string | null };
 
 type Props = {
+  /** What kind of project it is, already lowercased; no row when missing. */
+  type?: string | null;
   tags?: string[] | null;
   year?: number | null;
   link?: string | null;
@@ -27,11 +29,12 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 const linkClass = "w-fit underline-offset-2 hover:underline";
 
 /** A project's details under its name, as a quiet hairline table: tags, year, extras, people, links. */
-export function ProjectSpecs({ tags, year, link, linkLabel, liveLink, moreLinks, collaborators, specs }: Props) {
+export function ProjectSpecs({ type, tags, year, link, linkLabel, liveLink, moreLinks, collaborators, specs }: Props) {
   const people = (collaborators ?? []).filter((c) => c.name);
   const extra = (moreLinks ?? []).filter((l) => l.url && l.label);
   return (
     <dl className="border-b border-foreground/10">
+      {type && <Row label="type">{type}</Row>}
       {tags && tags.length > 0 && <Row label="tags">{tags.join(", ").toLowerCase()}</Row>}
       {year && <Row label="year">{year}</Row>}
 

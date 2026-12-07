@@ -20,12 +20,12 @@ const simpleText = `text[] { ..., ${markDefs} }`;
 
 /** What the home page's featured work needs: every project, lightly, with its first few images. */
 export const featuredProjectsQuery = defineQuery(`
-  *[${visible}] | order(order asc) {
+  *[${visible}] | order(order asc, year desc) {
     order,
     title,
     year,
     summary,
-    category,
+    type,
     tags,
     featured,
     "firstText": pt::text(description[_type == "block"][0]),
@@ -34,21 +34,21 @@ export const featuredProjectsQuery = defineQuery(`
 `);
 
 export const projectNavQuery = defineQuery(`
-  *[${visible}] | order(order asc) {
+  *[${visible}] | order(order asc, year desc) {
     order,
     title,
   }
 `);
 
 export const allProjectsQuery = defineQuery(`
-  *[${visible}] | order(order asc) {
+  *[${visible}] | order(order asc, year desc) {
     _id,
     title,
     slug,
     order,
     year,
     summary,
-    category,
+    type,
     tags,
     link,
     linkLabel,

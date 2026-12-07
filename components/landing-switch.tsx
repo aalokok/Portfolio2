@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import type { ProjectCategory } from "@/lib/projects";
+import type { HomeSide } from "@/lib/home-sides";
 import { setHomeView } from "@/lib/home-view";
 
-const WORDS: Record<ProjectCategory, string> = {
+const WORDS: Record<HomeSide, string> = {
   "creative-technology": "technologist",
   design: "designer",
 };
@@ -44,7 +44,7 @@ const NUDGE_AMOUNT = 0.5; // how far the one-time nudge goes
 const NUDGE_DELAY = 4000; // ms of no interaction before the nudge
 const NUDGE_KEY = "landing-morph-nudged"; // once per visit (sessionStorage)
 
-const otherOf = (v: ProjectCategory): ProjectCategory => (v === "design" ? "creative-technology" : "design");
+const otherOf = (v: HomeSide): HomeSide => (v === "design" ? "creative-technology" : "design");
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
@@ -76,18 +76,18 @@ export function LandingSwitch({
   intro,
   panels,
 }: {
-  initial: ProjectCategory;
+  initial: HomeSide;
   intro?: ReactNode;
-  panels: Record<ProjectCategory, ReactNode>;
+  panels: Record<HomeSide, ReactNode>;
 }) {
   // Unique per copy: the page can hold two (phone and desktop layouts).
   const filterId = `landing-morph-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
-  const [view, setView] = useState<ProjectCategory>(initial);
+  const [view, setView] = useState<HomeSide>(initial);
   // Which words the visitor has seen; seeing both fills both dots and shows the payoff line.
-  const [seen, setSeen] = useState<ProjectCategory[]>([initial]);
+  const [seen, setSeen] = useState<HomeSide[]>([initial]);
   const metBoth = seen.length === 2;
-  const refs = useRef<Partial<Record<ProjectCategory, HTMLSpanElement | null>>>({});
-  const shown = useRef<ProjectCategory>(initial);
+  const refs = useRef<Partial<Record<HomeSide, HTMLSpanElement | null>>>({});
+  const shown = useRef<HomeSide>(initial);
   const wordRef = useRef<HTMLSpanElement>(null);
   const matrixRef = useRef<SVGFEColorMatrixElement>(null);
   // How far the shown word is currently melted toward the other one (0 = not at all).
@@ -198,7 +198,7 @@ export function LandingSwitch({
 
   const toggle = () => {
     interacted.current = true;
-    const next: ProjectCategory = view === "design" ? "creative-technology" : "design";
+    const next: HomeSide = view === "design" ? "creative-technology" : "design";
     setView(next);
     setHomeView(next); // the featured work panel follows
     setSeen((s) => (s.includes(next) ? s : [...s, next]));
@@ -246,7 +246,7 @@ export function LandingSwitch({
           I am a creative{" "}
           {/* Plain text at rest; the melt filter is switched on by setMelt() while morphing. */}
           <span ref={wordRef} className="relative inline-grid align-baseline text-primary" style={{ filter: "none" }}>
-            {(Object.keys(WORDS) as ProjectCategory[]).map((key) => (
+            {(Object.keys(WORDS) as HomeSide[]).map((key) => (
               <span
                 key={key}
                 ref={(el) => {
@@ -262,7 +262,7 @@ export function LandingSwitch({
         </span>
         {/* Carousel-style dots below the headline: the filled one is the word showing now. */}
         <span aria-hidden className="mt-[8px] flex items-center gap-[4px]">
-          {(Object.keys(WORDS) as ProjectCategory[]).map((key) => (
+          {(Object.keys(WORDS) as HomeSide[]).map((key) => (
             <span
               key={key}
               className={`h-[6px] w-[6px] rounded-full border border-primary transition-colors duration-500 ${
@@ -277,7 +277,7 @@ export function LandingSwitch({
 
       {/* Both panels share one cell sized to the taller, so the headline stays put when switching. */}
       <div className="grid">
-        {(Object.keys(WORDS) as ProjectCategory[]).map((value) => (
+        {(Object.keys(WORDS) as HomeSide[]).map((value) => (
           <div
             key={value}
             role="region"

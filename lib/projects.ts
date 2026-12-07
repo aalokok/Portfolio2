@@ -118,31 +118,17 @@ export type DescriptionBlock =
   | DescriptionButtons
   | DescriptionDivider;
 
-/** The two tabs on the works page. */
-export const PROJECT_CATEGORIES = [
-  { value: "creative-technology", label: "Creative Technology" },
-  { value: "design", label: "Design" },
-] as const;
-
-export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number]["value"];
-
-/** The tab shown when no category is chosen: the first one. */
-export const DEFAULT_CATEGORY: ProjectCategory = PROJECT_CATEGORIES[0].value;
-
-/** The Are.na boards page, listed after the categories in the sub-nav. */
+/** The Are.na boards page, in the main nav. */
 export const INSPIRATION_HREF = "/inspiration";
 
-export function isProjectCategory(value: unknown): value is ProjectCategory {
-  return PROJECT_CATEGORIES.some((c) => c.value === value);
+/** Where a project's page lives. Its `order` doubles as its address. */
+export function projectHref(order: number) {
+  return `/works?project=${order}`;
 }
 
-/** Untagged projects count as Creative Technology. */
-export function projectCategory(project: { category?: string | null }): ProjectCategory {
-  return isProjectCategory(project.category) ? project.category : "creative-technology";
-}
-
-export function categoryHref(category: ProjectCategory) {
-  return `/works?category=${category}`;
+/** A project's type, ready to show: lowercased, or null when none is set yet. */
+export function projectTypeLabel(type?: string | null): string | null {
+  return type?.trim() ? type.trim().toLowerCase() : null;
 }
 
 export type Project = {
@@ -152,7 +138,8 @@ export type Project = {
   order: number;
   year?: number | null;
   summary?: string | null;
-  category?: string | null;
+  /** What kind of project it is (one of PROJECT_TYPES); may be missing on older projects. */
+  type?: string | null;
   tags?: string[] | null;
   link?: string | null;
   linkLabel?: string | null;

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { LandingSwitch } from "@/components/landing-switch";
-import { DEFAULT_CATEGORY, PROJECT_CATEGORIES, isProjectCategory, projectCategory, type ProjectCategory, type ProjectMedia } from "@/lib/projects";
+import type { ProjectMedia } from "@/lib/projects";
+import { DEFAULT_SIDE, HOME_SIDES, isHomeSide, type HomeSide } from "@/lib/home-sides";
 import { Blobs } from "@/components/blobs";
 import { FeaturedGallery, FeaturedPanel, type FeaturedItem } from "@/components/home/featured-panel";
 import { client, isSanityConfigured } from "@/sanity/lib/client";
@@ -238,7 +239,7 @@ const experienceSkills = (
     </div>
 );
 
-function LandingContent({ view }: { view: ProjectCategory }) {
+function LandingContent({ view }: { view: HomeSide }) {
   return (
     <div className="max-w-[560px]">
       <LandingSwitch
@@ -259,7 +260,7 @@ function LandingContent({ view }: { view: ProjectCategory }) {
                 I build interactive installations, real-time visuals and sound, combining code, hardware and performance. My work has been exhibited at Ludodrome 2026 and Concordia&apos;s Artefacts exhibition.
               </p>
               <SkillList items={techSkills} />
-              <Cta href="/works?category=creative-technology">See creative technology work</Cta>
+              <Cta href="/works">See creative technology work</Cta>
             </section>
           ),
           design: (
@@ -268,7 +269,7 @@ function LandingContent({ view }: { view: ProjectCategory }) {
                 I design interfaces, brands and systems that are easy to use and hold together at scale, from first sketch to working code.
               </p>
               <SkillList items={designServices} />
-              <Cta href="/works?category=design">See design case studies</Cta>
+              <Cta href="/works">See design case studies</Cta>
             </section>
           ),
         }}
@@ -278,7 +279,7 @@ function LandingContent({ view }: { view: ProjectCategory }) {
 }
 
 // Every section, in order. Both layouts show them as one long page.
-function homeSections(view: ProjectCategory) {
+function homeSections(view: HomeSide) {
   return [
     { id: "intro", content: <LandingContent view={view} /> },
     { id: "statement", content: statementContent },
@@ -302,7 +303,7 @@ function homeSections(view: ProjectCategory) {
 const phoneFrameHeight =
   "clamp(150px, calc(100svh - var(--home-intro-h, 350px) - 144px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 46vw)";
 
-function MobileHome({ view, featured }: { view: ProjectCategory; featured: Record<ProjectCategory, FeaturedItem[]> }) {
+function MobileHome({ view, featured }: { view: HomeSide; featured: Record<HomeSide, FeaturedItem[]> }) {
   return (
     <div data-home-root="phone" className="pb-[calc(56px+env(safe-area-inset-bottom))]">
       <HomeFrameFit />
@@ -347,19 +348,21 @@ type FeaturedRow = {
   title: string;
   year?: number | null;
   summary?: string | null;
-  category?: string | null;
   tags?: string[] | null;
   featured?: boolean | null;
   firstText?: string | null;
   images?: ProjectMedia[] | null;
 };
 
-// About how many images the featured grid shows per side, shared out evenly between that
-// side's projects (at least 2 each). The grid sizes itself to fit them all.
+// About how many images the featured grid shows, shared out evenly between the projects
+// (at least 2 each). The grid sizes itself to fit them all.
 const GRID_IMAGES = 30;
 
-/** Every project on each side, with its share of images. Projects ticked as featured come first. */
-async function getFeatured(): Promise<Record<ProjectCategory, FeaturedItem[]>> {
+/**
+ * Every project, with its share of images: ticked "featured" ones first, then the hand-set order.
+ * Works has no categories any more, so both sides of the headline show the same grid.
+ */
+async function getFeatured(): Promise<Record<HomeSide, FeaturedItem[]>> {
   const rows: FeaturedRow[] = isSanityConfigured ? await client.fetch(featuredProjectsQuery) : [];
   const toItem = (p: FeaturedRow): FeaturedItem => {
     // One sentence: the summary, or else the story, cut at its first full stop.
@@ -373,19 +376,15 @@ async function getFeatured(): Promise<Record<ProjectCategory, FeaturedItem[]>> {
       images: p.images ?? [],
     };
   };
-  const bySide = {} as Record<ProjectCategory, FeaturedItem[]>;
-  for (const { value } of PROJECT_CATEGORIES) {
-    const side = rows.filter((p) => projectCategory(p) === value);
-    const ordered = [...side.filter((p) => p.featured), ...side.filter((p) => !p.featured)];
-    const each = Math.max(2, Math.floor(GRID_IMAGES / Math.max(ordered.length, 1)));
-    bySide[value] = ordered.map((p) => ({ ...toItem(p), images: (p.images ?? []).slice(0, each) }));
-  }
-  return bySide;
+  const ordered = [...rows.filter((p) => p.featured), ...rows.filter((p) => !p.featured)];
+  const each = Math.max(2, Math.floor(GRID_IMAGES / Math.max(ordered.length, 1)));
+  const all = ordered.map((p) => ({ ...toItem(p), images: (p.images ?? []).slice(0, each) }));
+  return Object.fromEntries(HOME_SIDES.map((side) => [side, all])) as Record<HomeSide, FeaturedItem[]>;
 }
 
 export default async function Home({ searchParams }: HomeProps) {
   const { section, view } = await searchParams;
-  const landingView: ProjectCategory = isProjectCategory(view) ? view : DEFAULT_CATEGORY;
+  const landingView: HomeSide = isHomeSide(view) ? view : DEFAULT_SIDE;
   const featured = await getFeatured();
 
   // Desktop shows one section at a time in the left column, centered, with the orbs on the right.

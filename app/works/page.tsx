@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 import { client, isSanityConfigured } from "@/sanity/lib/client";
 import { allProjectsQuery, projectSeoQuery } from "@/sanity/lib/queries";
 import { Lightbox } from "@/components/works/lightbox";
@@ -13,15 +14,7 @@ import {
 } from "@/components/works/project-index";
 import { ProjectSpecs } from "@/components/works/project-specs";
 import { ZineFlipbook } from "@/components/works/zine-flipbook";
-import {
-  DEFAULT_CATEGORY,
-  categoryHref,
-  isProjectCategory,
-  projectCategory,
-  projectOneLiner,
-  type Project,
-  type ProjectCategory,
-} from "@/lib/projects";
+import { projectOneLiner, projectTypeLabel, type Project } from "@/lib/projects";
 import { getZine, zinePreview } from "@/lib/zines";
 import { LiveEmbed } from "@/components/works/live-embed";
 import { getLiveEmbed } from "@/lib/live-embeds";
@@ -69,6 +62,7 @@ function toIndexItem(project: Project): ProjectIndexItem {
     year: project.year,
     oneLiner: projectOneLiner(project),
     tags: project.tags ?? [],
+    type: projectTypeLabel(project.type),
     previewImages: zine
       ? zinePreview(zine).map((url) => ({
           url,
@@ -80,25 +74,22 @@ function toIndexItem(project: Project): ProjectIndexItem {
 
 export default async function WorksPage({ searchParams }: PageProps) {
   const { project: projectParam, category: categoryParam } = await searchParams;
+  // Works used to be split into categories (/works?category=design). Those links now land on
+  // the one list (or on the project, if the link named one).
+  if (categoryParam !== undefined) permanentRedirect(projectParam ? `/works?project=${projectParam}` : "/works");
 
+  // Every visible project, in the order set by hand in the Studio.
   const projects: Project[] = isSanityConfigured ? await client.fetch(allProjectsQuery) : [];
   const project = projects.find((p) => p.order === Number(projectParam));
-
-  const activeCategory: ProjectCategory = isProjectCategory(categoryParam) ? categoryParam : DEFAULT_CATEGORY;
-  // On a project page the sub-nav highlights that project's own category.
-  const navCategory = project ? projectCategory(project) : activeCategory;
-  const inCategory = projects.filter((p) => projectCategory(p) === navCategory);
-  const items = inCategory.map(toIndexItem);
-  const projectNavItems = inCategory.map(({ order, title }) => ({ order, title }));
+  const items = projects.map(toIndexItem);
+  const projectNavItems = projects.map(({ order, title }) => ({ order, title }));
 
   // Index: list on the left, hovered project previewed across the right two panes.
   if (!project) {
     return (
-      // Keyed so switching tabs previews that tab's first project.
-      <ProjectIndexProvider key={activeCategory} items={items}>
+      <ProjectIndexProvider items={items}>
         <SiteShell
           projectNavItems={projectNavItems}
-          activeCategory={navCategory}
           leftRatio={[3, 7]}
           bottomLeftClassName="md:overflow-y-auto"
           hideRightOnMobile
@@ -107,7 +98,7 @@ export default async function WorksPage({ searchParams }: PageProps) {
             items.length > 0 ? (
               <ProjectList items={items} />
             ) : (
-              <p className="text-[12px] text-foreground/30 italic">No projects in this category yet.</p>
+              <p className="text-[13px] text-foreground/40">no projects yet.</p>
             )
           }
         />
@@ -129,14 +120,13 @@ export default async function WorksPage({ searchParams }: PageProps) {
   return (
     <SiteShell
       projectNavItems={projectNavItems}
-      activeCategory={navCategory}
       leftRatio={[3, 7]}
       // The nav takes only its own height, so the details can centre in everything below it.
       compactNav
       // On phones the pinned back link above already gives the info room, so it starts a little higher.
       bottomLeftClassName="-mt-[22px] md:mt-0 md:overflow-y-auto"
       mobileAutoHeight
-      mobileBackLink={{ href: categoryHref(projectCategory(project)), label: backLabel, title: project.title }}
+      mobileBackLink={{ href: "/works", label: backLabel, title: project.title }}
       bottomLeft={
         // Desktop: centred in the space under the nav, lifted a little above true centre (which
         // reads low), the same on any screen height. Long details still start at the top and scroll.
@@ -144,11 +134,12 @@ export default async function WorksPage({ searchParams }: PageProps) {
         <ProjectSummary
           item={toIndexItem(project)}
           backLink
-          backHref={categoryHref(projectCategory(project))}
+          backHref="/works"
           backLabel={backLabel}
           titleHref={project.liveLink}
         >
           <ProjectSpecs
+            type={projectTypeLabel(project.type)}
             tags={project.tags}
             year={project.year}
             link={project.link}
