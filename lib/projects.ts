@@ -152,6 +152,18 @@ export type Project = {
   description?: DescriptionBlock[] | null;
 };
 
+/** The story's opening paragraph in full (headings skipped), or null when the story has no text. */
+export function projectIntro(project: Project): string | null {
+  for (const block of project.description ?? []) {
+    if (!("children" in block)) continue; // skip images, videos and other blocks
+    if (/^h\d$/.test(String((block as { style?: string }).style ?? ""))) continue; // skip headings
+    const children = block.children as { text?: string }[] | undefined;
+    const text = children?.map((c) => c.text ?? "").join("").trim();
+    if (text) return text;
+  }
+  return null;
+}
+
 /** The project's one-liner: its `summary`, or else the first sentence of its description. */
 export function projectOneLiner(project: Project): string | null {
   if (project.summary?.trim()) return project.summary.trim();

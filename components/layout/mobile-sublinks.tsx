@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { projectHref } from "@/lib/projects";
 import { scrollToHomeSection, useHomeScrollSpy } from "./home-scroll";
-import { projectNavDisplayTitle, subLinkBarClass, type ProjectNavItem } from "./nav";
+import { projectNavDisplayTitle, subLinkBarClass } from "./nav";
 
 /**
  * Phone version of the green section bar under the desktop nav, always in view at the top of the
- * page: the home sections on the home page, and every project, in the hand-set order, on works.
+ * page: the home sections on the home page. Works has no bar (the list is the page itself); a
+ * project page keeps only its sticky way back.
  */
 type BackLink = { href: string; label: string; title?: string };
 
@@ -72,7 +72,7 @@ function TuckedTitle({ title, shown }: { title: string; shown: boolean }) {
   );
 }
 
-function MobileSublinksInner({ projects, backLink }: { projects: ProjectNavItem[]; backLink?: BackLink }) {
+function MobileSublinksInner({ backLink }: { backLink?: BackLink }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const barRef = useRef<HTMLDivElement>(null);
@@ -80,7 +80,6 @@ function MobileSublinksInner({ projects, backLink }: { projects: ProjectNavItem[
   const tucked = useTitleTucked(!!backLink?.title, headerRef, searchParams.toString());
   const activeSection = searchParams.get("section") ?? "";
   const isHome = pathname === "/";
-  const isWorks = pathname.startsWith("/works");
   // On the phone home page every section is on one long page; this is the one in view.
   const [inView, setInView] = useState(activeSection || "intro");
   useHomeScrollSpy("phone", isHome, activeSection, setInView);
@@ -95,13 +94,6 @@ function MobileSublinksInner({ projects, backLink }: { projects: ProjectNavItem[
       { section: "biography", href: "/?section=biography", label: "Biography" },
       { section: "experience", href: "/?section=experience", label: "Experience" },
     ].map((item) => ({ ...item, active: item.section === inView }));
-  } else if (isWorks) {
-    const current = Number(searchParams.get("project"));
-    items = projects.map(({ order, title }) => ({
-      href: projectHref(order),
-      label: projectNavDisplayTitle(title),
-      active: order === current,
-    }));
   }
 
   // On narrow phones the bar can scroll sideways: keep the current link in view.
@@ -109,14 +101,15 @@ function MobileSublinksInner({ projects, backLink }: { projects: ProjectNavItem[
     barRef.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [pathname, searchParams, inView]);
 
-  if (!items.length) return null;
+  if (!items.length && !backLink) return null;
 
   return (
     <div
       ref={headerRef}
       className="sticky top-0 z-30 bg-background px-[24px] pb-[10px] pt-[calc(12px+env(safe-area-inset-top))] md:hidden"
     >
-      <div
+      {items.length > 0 && (
+        <div
         ref={barRef}
         className={`${subLinkBarClass} overflow-x-auto text-[12px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
       >
@@ -134,10 +127,11 @@ function MobileSublinksInner({ projects, backLink }: { projects: ProjectNavItem[
             {item.label}
           </Link>
         ))}
-      </div>
+        </div>
+      )}
       {/* On a project: the way back stays in reach under the bar while the page scrolls. */}
       {backLink && (
-        <div className="mt-[18px] flex items-center justify-between gap-[12px]">
+        <div className={`${items.length ? "mt-[18px] " : ""}flex items-center justify-between gap-[12px]`}>
           <Link
             href={backLink.href}
             className="block shrink-0 py-[4px] text-[13px] leading-[20px] text-foreground/80 transition-opacity active:opacity-60"
@@ -152,17 +146,10 @@ function MobileSublinksInner({ projects, backLink }: { projects: ProjectNavItem[
   );
 }
 
-export function MobileSublinks({
-  projectNavItems = [],
-  backLink,
-}: {
-  /** The projects, in order: the bar's links on the works pages. */
-  projectNavItems?: ProjectNavItem[];
-  backLink?: BackLink;
-}) {
+export function MobileSublinks({ backLink }: { backLink?: BackLink }) {
   return (
     <Suspense fallback={null}>
-      <MobileSublinksInner projects={projectNavItems} backLink={backLink} />
+      <MobileSublinksInner backLink={backLink} />
     </Suspense>
   );
 }

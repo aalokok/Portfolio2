@@ -14,7 +14,7 @@ import {
 } from "@/components/works/project-index";
 import { ProjectSpecs } from "@/components/works/project-specs";
 import { ZineFlipbook } from "@/components/works/zine-flipbook";
-import { projectOneLiner, projectTypeLabel, type Project } from "@/lib/projects";
+import { projectIntro, projectOneLiner, projectTypeLabel, type Project } from "@/lib/projects";
 import { getZine, zinePreview } from "@/lib/zines";
 import { LiveEmbed } from "@/components/works/live-embed";
 import { getLiveEmbed } from "@/lib/live-embeds";
@@ -61,6 +61,7 @@ function toIndexItem(project: Project): ProjectIndexItem {
     title: project.title,
     year: project.year,
     oneLiner: projectOneLiner(project),
+    intro: projectIntro(project),
     tags: project.tags ?? [],
     type: projectTypeLabel(project.type),
     previewImages: zine

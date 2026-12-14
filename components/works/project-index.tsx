@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { projectNavDisplayTitle } from "@/components/layout/nav";
+import { italicizeName, projectNavDisplayTitle } from "./project-name";
 import { MeltText, type MeltTextHandle } from "@/components/melt-text";
 import type { ProjectMedia } from "@/lib/projects";
 import { isSanityImage, sanityImageUrl } from "@/lib/sanity-image";
-import { isVideo, LazyVideo, ProjectImages } from "./project-images";
+import { isVideo, LazyVideo } from "./project-images";
 
 export type ProjectIndexItem = {
   order: number;
   title: string;
   year?: number | null;
   oneLiner: string | null;
+  /** The story's opening paragraph, shown in the works preview. Falls back to the one-liner. */
+  intro: string | null;
   tags: string[];
   /** What kind of project it is, lowercased (null until set in the Studio). Shown before the tags. */
   type: string | null;
@@ -158,24 +160,65 @@ export function ProjectList({ items }: { items: ProjectIndexItem[] }) {
   );
 }
 
-/** The hovered project: gallery, text, then the same gallery drifting the other way. The whole pane opens it. */
+/** Which pieces the preview grid shows: six when there are six, else four, else whatever there is. */
+function gridPieces(media: ProjectMedia[]) {
+  const usable = media.filter((m) => isVideo(m) || !!stillUrl(m));
+  const count = usable.length >= 6 ? 6 : usable.length >= 4 ? 4 : usable.length;
+  return usable.slice(0, count);
+}
+
+/**
+ * The hovered project: the story's opening paragraph at the top (set like the project description,
+ * with the project's name in italics wherever it appears), and a grid
+ * of its work (3 × 2, or 2 × 2) at the bottom right. Videos play as silent loops. The whole pane
+ * opens the project.
+ */
 export function ProjectPreview() {
   const { previewed } = useContext(IndexContext);
   if (!previewed) return null;
-  const gallery = "h-[clamp(120px,calc(50vh-120px),420px)] flex-none animate-fade-in-fast opacity-80 transition-opacity duration-300 group-hover:opacity-100";
+  const pieces = gridPieces(previewed.previewImages);
+  const cols = pieces.length >= 6 ? 3 : pieces.length === 4 ? 2 : Math.max(pieces.length, 1);
   return (
     <Link
       href={`/works?project=${previewed.order}`}
-      className="group flex h-full flex-col justify-between gap-[28px] outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      className="@container flex h-full flex-col justify-between gap-[32px] outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
-      {/* The galleries swap per project; the text stays put so the name can melt from one to the next. */}
-      <div key={`top-${previewed.order}`} className={gallery}>
-        <ProjectImages images={previewed.previewImages} title={previewed.title} />
-      </div>
-      <ProjectSummary item={previewed} hideTags />
-      <div key={`bottom-${previewed.order}`} className={gallery}>
-        <ProjectImages images={previewed.previewImages} title={previewed.title} reverse />
-      </div>
+      {(previewed.intro || previewed.oneLiner) ? (
+        <p key={`text-${previewed.order}`} className="line-clamp-[8] animate-fade-in-fast text-[17px] leading-[26px] text-foreground md:text-[19px] md:leading-[28px] [@media(max-height:780px)]:line-clamp-[6]">
+          {italicizeName(previewed.intro || previewed.oneLiner!, previewed.title)}
+        </p>
+      ) : (
+        <span />
+      )}
+
+      {/* Bottom right: the work, as a grid. Tiles keep one size whether there are 6 or 4. */}
+      {pieces.length > 0 && (
+        <div
+          key={`grid-${previewed.order}`}
+          className="ml-auto grid animate-fade-in-fast gap-[8px]"
+          style={{
+            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            // Capped by height too, so short screens never scroll.
+            width: `calc(min(100%, 960px, (100vh - 300px) * 1.5) * ${cols} / 3)`,
+          }}
+        >
+          {pieces.map((m, i) => (
+            <span key={i} className="relative block aspect-square overflow-hidden bg-foreground/5">
+              {isVideo(m) ? (
+                <LazyVideo src={m.url} playbackId={m.playbackId} className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={isSanityImage(m.url) ? sanityImageUrl(m.url, 640) : stillUrl(m)!}
+                  alt={m.alt ?? `${previewed.title} ${i + 1}`}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+            </span>
+          ))}
+        </div>
+      )}
     </Link>
   );
 }

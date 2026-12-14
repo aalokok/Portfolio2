@@ -22,11 +22,7 @@ const homeSubLinks = [
 
 export type ProjectNavItem = { order: number; title: string };
 
-/** Short labels for nav where Sanity titles are too long for the layout. */
-export function projectNavDisplayTitle(title: string): string {
-  if (title.trim().toLowerCase() === "realtimeaudiometamorphosis") return "RAM";
-  return title;
-}
+export { projectNavDisplayTitle } from "@/components/works/project-name";
 
 export const subLinkBarClass =
   "flex w-full min-h-[clamp(1.75rem,1.55rem+0.35vw,2rem)] items-stretch bg-accent lowercase px-0.5 text-[clamp(0.625rem,0.52rem+0.28vw,0.75rem)] leading-[clamp(1rem,0.9rem+0.25vw,1.125rem)] md:px-1";

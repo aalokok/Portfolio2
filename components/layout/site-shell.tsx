@@ -78,7 +78,7 @@ export function SiteShell({
       <>
         <WheelAnywhere />
         <MobileNav projectNavItems={projectNavItems} />
-        <MobileSublinks projectNavItems={projectNavItems} backLink={mobileBackLink} />
+        <MobileSublinks backLink={mobileBackLink} />
         {mobileBody !== undefined && <div className="md:hidden">{mobileBody}</div>}
         <div className={mobileBody !== undefined ? "hidden md:contents" : "contents"}>
         <main className="flex flex-col bg-background pb-[calc(56px+env(safe-area-inset-bottom))] md:h-screen md:flex-row md:overflow-hidden md:pb-0">
@@ -115,7 +115,7 @@ export function SiteShell({
     <>
       <WheelAnywhere />
       <MobileNav projectNavItems={projectNavItems} />
-      <MobileSublinks projectNavItems={projectNavItems} backLink={mobileBackLink} />
+      <MobileSublinks backLink={mobileBackLink} />
       {mobileBody !== undefined && <div className="md:hidden">{mobileBody}</div>}
       <div className={mobileBody !== undefined ? "hidden md:contents" : "contents"}>
       <QuadrantShell

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { MediaFigure } from "./project-images";
+import { italicizeNameIn } from "./project-name";
 import { toEmbed } from "@/lib/embeds";
 import type {
   Aspect,
@@ -374,9 +375,10 @@ function components(title: string): PortableTextComponents {
 
   return {
     block: {
-      normal: ({ children }) => <p className={text}>{children}</p>,
+      // The project's name is italic wherever the story mentions it, as in the works preview.
+      normal: ({ children }) => <p className={text}>{italicizeNameIn(children, title)}</p>,
       lead: ({ children }) => (
-        <p className="text-[17px] leading-[26px] text-foreground md:text-[19px] md:leading-[28px]">{children}</p>
+        <p className="text-[17px] leading-[26px] text-foreground md:text-[19px] md:leading-[28px]">{italicizeNameIn(children, title)}</p>
       ),
       h2: ({ children }) => (
         <h3 className="mt-[24px] text-[15px] font-medium leading-[22px] text-foreground">{children}</h3>
